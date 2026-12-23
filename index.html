@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Mahjong Solitaire — Daily Layout &amp; Classic Boards</title>
+  <meta name="description" content="Modern, mobile-first Mahjong Solitaire. Daily layout, five boards, solvable deals, hints, undo, and stats — no account, plays offline in your browser." />
+  <meta name="theme-color" content="#0F172A" />
+  <link rel="icon" href="favicon.ico" sizes="any" />
+  <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500;600&family=Space+Grotesk:wght@700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="src/styles/tokens.css?v=20261223-mahjong1" />
+  <link rel="stylesheet" href="src/styles/app.css?v=20261223-mahjong1" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Mahjong" />
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand"><span class="brand-mark" aria-hidden="true">發</span>
+        <div><div class="brand-name">Mahjong Solitaire</div><div class="brand-sub" id="mode-label">Daily layout</div></div>
+      </div>
+      <div class="topbar-actions">
+        <button id="stats-btn" class="icon-btn" aria-label="Statistics" title="Statistics">▦</button>
+        <button id="rules-btn" class="icon-btn" aria-label="How to play" title="How to play">?</button>
+        <button id="theme-btn" class="icon-btn" aria-label="Toggle theme" title="Theme">◐</button>
+        <button id="sound-btn" class="icon-btn" aria-label="Toggle sound" title="Sound">♪</button>
+      </div>
+    </header>
+
+    <nav class="mode-tabs" aria-label="Layout">
+      <button class="mode-tab" data-mode="daily">Daily <span id="streak-badge" class="badge" hidden></span></button>
+      <button class="mode-tab" data-mode="turtle">Turtle</button>
+      <button class="mode-tab" data-mode="pyramid">Pyramid</button>
+      <button class="mode-tab" data-mode="fortress">Fortress</button>
+      <button class="mode-tab" data-mode="bridge">Bridge</button>
+      <button class="mode-tab" data-mode="garden">Garden</button>
+    </nav>
+
+    <section class="hud card">
+      <div class="hud-stat"><span class="hud-label">Time</span><span class="hud-value" id="hud-time">0:00</span></div>
+      <div class="hud-stat"><span class="hud-label">Tiles</span><span class="hud-value" id="hud-tiles">144</span></div>
+      <div class="hud-stat"><span class="hud-label">Moves</span><span class="hud-value" id="hud-moves">0</span></div>
+      <div class="hud-actions">
+        <button id="pause-btn" class="btn btn-secondary btn-sm">Pause</button>
+        <button id="new-btn" class="btn btn-primary btn-sm">New game</button>
+      </div>
+    </section>
+
+    <main class="board-wrap">
+      <div id="board" class="board" aria-label="Mahjong board"></div>
+      <div id="pause-overlay" class="overlay" hidden>
+        <p>Paused</p><button id="resume-btn" class="btn btn-primary">Resume</button>
+      </div>
+      <div id="end-overlay" class="overlay win" hidden>
+        <p class="win-title" id="end-title">Cleared! 🎉</p>
+        <p id="end-detail" class="win-detail"></p>
+        <div class="win-actions">
+          <button id="share-btn" class="btn btn-secondary">Share result</button>
+          <button id="again-btn" class="btn btn-primary">Play again</button>
+          <button id="shuffle-end-btn" class="btn btn-secondary" hidden>Shuffle &amp; continue</button>
+        </div>
+      </div>
+    </main>
+
+    <section class="controls">
+      <div class="tool-row">
+        <button id="undo-btn" class="tool-btn">↩<span>Undo</span></button>
+        <button id="hint-btn" class="tool-btn">💡<span>Hint</span></button>
+        <button id="shuffle-btn" class="tool-btn">⇄<span>Shuffle</span><em id="shuffle-count"></em></button>
+      </div>
+      <p class="hint-line" id="status-line">Tap two matching free tiles to remove them.</p>
+    </section>
+
+    <footer class="footer">Client-only · plays offline · progress saved on this device</footer>
+  </div>
+
+  <dialog id="rules-dialog" class="dialog">
+    <h2>How to play</h2>
+    <p>Remove all 144 tiles by matching pairs. A tile is <strong>free</strong> when nothing sits on top of it and its left or right side is open. Only free tiles can be selected — they glow slightly; blocked tiles are dimmed.</p>
+    <p>Matching: identical tiles match. Any <strong>flower</strong> matches any flower, and any <strong>season</strong> matches any season.</p>
+    <p>Every deal is generated to be solvable. If you run out of moves, use <strong>Shuffle</strong> to rearrange the remaining tiles (counted), or Undo to back up.</p>
+    <p>The Daily layout is the same board for everyone each day. Clear it to build your streak.</p>
+    <h3>Install on your phone</h3>
+    <p><strong>Android:</strong> tap the “Install app” button when it appears, or Chrome menu → Install app.<br />
+    <strong>iPhone/iPad:</strong> in Safari, tap Share → Add to Home Screen.<br />
+    <strong>Desktop:</strong> click the install icon in the Chrome/Edge address bar.</p>
+    <p>Installed, it opens full-screen and plays offline.</p>
+    <form method="dialog"><button class="btn btn-primary">Got it</button></form>
+  </dialog>
+
+  <dialog id="stats-dialog" class="dialog">
+    <h2>Statistics</h2>
+    <div id="stats-body"></div>
+    <form method="dialog"><button class="btn btn-primary">Close</button></form>
+  </dialog>
+
+  <script type="module" src="src/app.js?v=20261223-mahjong1"></script>
+</body>
+</html>
